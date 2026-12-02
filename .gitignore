@@ -10,3 +10,4 @@ data/generated/
 *.safetensors
 .DS_Store
 PLAN.md
+idea.md
