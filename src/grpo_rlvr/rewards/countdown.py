@@ -10,9 +10,9 @@ from __future__ import annotations
 import ast
 import re
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Sequence
 
 _REASONING_RE = re.compile(r"<reasoning>(.*?)</reasoning>", re.DOTALL)
 _ANSWER_RE = re.compile(r"<answer>(.*?)</answer>", re.DOTALL)
@@ -88,7 +88,7 @@ def _eval_ast_node(node: ast.AST, used_numbers: list[int]) -> Fraction:
     if isinstance(node, ast.Constant):
         # Reject bools (subclass of int in Python), floats, strings, None, etc.
         if isinstance(node.value, bool) or not isinstance(node.value, int):
-            raise ValueError(f"Non-integer literal not allowed: {node.value!r}")
+            raise TypeError(f"Non-integer literal not allowed: {node.value!r}")
         if node.value < 0:
             raise ValueError(f"Negative literal not allowed: {node.value!r}")
         used_numbers.append(node.value)
@@ -177,7 +177,7 @@ def compute_countdown_reward(
             evaluated_value=None,
             reason="division_by_zero",
         )
-    except ValueError:
+    except (ValueError, TypeError):
         return CountdownRewardResult(
             reward=0.0,
             format_valid=False,
