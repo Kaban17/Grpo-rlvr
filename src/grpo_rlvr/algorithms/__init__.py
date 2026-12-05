@@ -1,5 +1,7 @@
-"""Core mathematical operations for SFT, DPO, GRPO, and Dr. GRPO."""
+"""Core mathematical operations and pure-PyTorch trainers (SFT, DPO, GRPO, Dr. GRPO)."""
 
+from grpo_rlvr.algorithms.dpo import train_dpo
+from grpo_rlvr.algorithms.grpo import train_grpo
 from grpo_rlvr.algorithms.math_ops import (
     DPOLossOutput,
     GRPOLossOutput,
@@ -11,6 +13,7 @@ from grpo_rlvr.algorithms.math_ops import (
     compute_sft_loss,
     estimate_pass_at_k,
 )
+from grpo_rlvr.algorithms.sft import train_sft
 
 __all__ = [
     "DPOLossOutput",
@@ -22,4 +25,7 @@ __all__ = [
     "compute_per_token_logprobs_and_entropy",
     "compute_sft_loss",
     "estimate_pass_at_k",
+    "train_dpo",
+    "train_grpo",
+    "train_sft",
 ]
