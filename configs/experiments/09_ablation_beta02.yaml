@@ -1,0 +1,13 @@
+base_config: ../base.yaml
+run_name: 09_ablation_beta02
+output_dir: outputs/09_ablation_beta02
+grpo:
+  total_steps: 120
+  prompts_per_step: 4
+  group_size: 8
+  beta: 0.2
+  kl_estimator: k3
+  dr_grpo: false
+  ppo_epochs: 2
+  eval_every: 40
+  save_every: 40

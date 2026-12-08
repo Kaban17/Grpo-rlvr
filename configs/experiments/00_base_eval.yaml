@@ -1,0 +1,5 @@
+base_config: ../base.yaml
+run_name: 00_base_eval
+output_dir: outputs/00_base_eval
+lora:
+  enabled: false

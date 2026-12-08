@@ -1,0 +1,9 @@
+base_config: ../base.yaml
+run_name: 01_sft
+output_dir: outputs/01_sft
+sft:
+  num_examples: 2000
+  epochs: 2
+  batch_size: 16
+  micro_batch_size: 4
+  lr: 2.0e-4

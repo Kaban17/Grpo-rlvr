@@ -20,7 +20,6 @@ from grpo_rlvr.algorithms.math_ops import (
 )
 from grpo_rlvr.config import DataConfig, EvalConfig, GRPOConfig
 from grpo_rlvr.data.countdown import CountdownExample, build_prompt
-from grpo_rlvr.eval.evaluator import evaluate_countdown
 from grpo_rlvr.models.lora_model import (
     PolicyModel,
     StopOnTokenSequence,
@@ -141,8 +140,16 @@ def _load_grpo_checkpoint(
     device: torch.device,
 ) -> int:
     """Restore LoRA adapter weights, optimizer state, step counter, and RNG state."""
+    if not res_dir.exists():
+        raise FileNotFoundError(f"Resume checkpoint directory not found: {res_dir}")
+    state_file = res_dir / "state.json"
+    if not state_file.exists():
+        raise FileNotFoundError(f"Missing state.json in resume checkpoint: {state_file}")
+
     adapter_dir = res_dir / "adapter"
-    if adapter_dir.exists() and isinstance(model, PeftModel):
+    if isinstance(model, PeftModel):
+        if not adapter_dir.exists():
+            raise FileNotFoundError(f"Missing adapter directory in resume checkpoint: {adapter_dir}")
         adapter_weights = load_peft_weights(str(adapter_dir), device=str(device))
         set_peft_model_state_dict(model, adapter_weights)
 
@@ -150,16 +157,30 @@ def _load_grpo_checkpoint(
     if opt_file.exists():
         optimizer.load_state_dict(torch.load(opt_file, map_location=device, weights_only=True))
 
-    start_step = 0
-    state_file = res_dir / "state.json"
-    if state_file.exists():
-        payload = json.loads(state_file.read_text(encoding="utf-8"))
-        start_step = int(payload["step"])
-        if "rng_internal" in payload:
-            rng.setstate(
-                (payload["rng_version"], tuple(payload["rng_internal"]), payload["rng_gauss"])
-            )
+    payload = json.loads(state_file.read_text(encoding="utf-8"))
+    start_step = int(payload["step"])
+    if "rng_internal" in payload:
+        rng.setstate(
+            (payload["rng_version"], tuple(payload["rng_internal"]), payload["rng_gauss"])
+        )
     return start_step
+
+
+def _truncate_jsonl_after_step(path: Path, max_step: int) -> None:
+    """Keep only records with `step <= max_step` so resumed logs stay monotonic."""
+    if not path.exists():
+        return
+    kept: list[str] = []
+    with path.open("r", encoding="utf-8") as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            row = json.loads(stripped)
+            step = row.get("step")
+            if step is None or int(step) <= max_step:
+                kept.append(stripped)
+    path.write_text(("\n".join(kept) + "\n") if kept else "", encoding="utf-8")
 
 
 def train_grpo(
@@ -209,6 +230,12 @@ def train_grpo(
     start_step = 0
     if resume_from is not None:
         start_step = _load_grpo_checkpoint(model, optimizer, rng, Path(resume_from), device)
+        _truncate_jsonl_after_step(out_dir / "metrics.jsonl", start_step)
+        _truncate_jsonl_after_step(out_dir / "samples.jsonl", start_step)
+    else:
+        for log_file in (out_dir / "metrics.jsonl", out_dir / "samples.jsonl"):
+            if log_file.exists():
+                log_file.unlink()
 
     pool = list(train_examples)
     last_record: dict[str, Any] = {}
@@ -473,6 +500,8 @@ def train_grpo(
                 and grpo_cfg.eval_every > 0
                 and step % grpo_cfg.eval_every == 0
             ):
+                from grpo_rlvr.eval.evaluator import evaluate_countdown
+
                 e_cfg = eval_cfg or EvalConfig()
                 val_summary, _ = evaluate_countdown(
                     model,

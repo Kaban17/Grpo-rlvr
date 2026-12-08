@@ -1,0 +1,12 @@
+base_config: ../base.yaml
+run_name: 02_dpo
+output_dir: outputs/02_dpo
+model:
+  model_name_or_path: outputs/01_sft/merged
+dpo:
+  pairs_path: data/countdown/dpo_pairs.jsonl
+  beta: 0.1
+  epochs: 2
+  batch_size: 16
+  micro_batch_size: 2
+  lr: 5.0e-5

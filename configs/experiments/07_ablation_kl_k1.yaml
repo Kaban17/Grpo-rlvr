@@ -1,0 +1,13 @@
+base_config: ../base.yaml
+run_name: 07_ablation_kl_k1
+output_dir: outputs/07_ablation_kl_k1
+grpo:
+  total_steps: 120
+  prompts_per_step: 4
+  group_size: 8
+  beta: 0.04
+  kl_estimator: k1
+  dr_grpo: false
+  ppo_epochs: 2
+  eval_every: 40
+  save_every: 40

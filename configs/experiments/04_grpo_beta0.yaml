@@ -1,0 +1,11 @@
+base_config: ../base.yaml
+run_name: 04_grpo_beta0
+output_dir: outputs/04_grpo_beta0
+grpo:
+  total_steps: 150
+  prompts_per_step: 4
+  group_size: 8
+  beta: 0.0
+  kl_estimator: k3
+  dr_grpo: false
+  ppo_epochs: 2

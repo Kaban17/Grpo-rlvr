@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 import torch
@@ -75,6 +77,7 @@ def evaluate_countdown(
     format_reward: float = 0.1,
     correct_reward: float = 1.0,
     max_saved_samples: int = 16,
+    output_dir: str | Path | None = None,
 ) -> tuple[EvalSummary, list[dict[str, Any]]]:
     """Evaluate a model on Countdown examples and return summary + qualitative samples."""
     if not examples:
@@ -226,4 +229,13 @@ def evaluate_countdown(
             sum(lengths_incorrect) / len(lengths_incorrect) if lengths_incorrect else 0.0
         ),
     )
+    if output_dir is not None:
+        out_path = Path(output_dir)
+        out_path.mkdir(parents=True, exist_ok=True)
+        (out_path / "summary.json").write_text(
+            json.dumps(summary.to_dict(), indent=2), encoding="utf-8"
+        )
+        with (out_path / "samples.jsonl").open("w", encoding="utf-8") as f:
+            for sample in saved_samples:
+                f.write(json.dumps(sample, ensure_ascii=False) + "\n")
     return summary, saved_samples

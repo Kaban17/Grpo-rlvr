@@ -1,0 +1,13 @@
+base_config: ../base.yaml
+run_name: 11_ablation_g16
+output_dir: outputs/11_ablation_g16
+grpo:
+  total_steps: 120
+  prompts_per_step: 2
+  group_size: 16
+  beta: 0.04
+  kl_estimator: k3
+  dr_grpo: false
+  ppo_epochs: 2
+  eval_every: 40
+  save_every: 40
