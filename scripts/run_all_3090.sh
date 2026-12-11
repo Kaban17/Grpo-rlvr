@@ -62,7 +62,7 @@ else
 fi
 
 # Safety-valve check on Base zero_std_fraction before spending ~3h on Branch B (RLVR).
-BASE_ZERO_STD="$("${PYTHON}" -c 'import json; d = json.load(open("outputs/00_base_eval/eval/summary.json")); print(f"{float(d.get(\"zero_std_fraction\", 0.0)):.4f}")')"
+BASE_ZERO_STD="$("${PYTHON}" -c 'import json; d = json.load(open("outputs/00_base_eval/eval/summary.json")); print("{:.4f}".format(float(d.get("zero_std_fraction", 0.0))))')"
 echo "[safety-valve] Base zero_std_fraction = ${BASE_ZERO_STD}"
 if [[ -z "${RL_BASE_MODEL}" ]]; then
   IS_DEGENERATE="$("${PYTHON}" -c "print('1' if float('${BASE_ZERO_STD}') > 0.95 else '0')")"
